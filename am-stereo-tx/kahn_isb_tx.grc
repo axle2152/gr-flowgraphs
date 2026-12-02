@@ -1,0 +1,933 @@
+options:
+  parameters:
+    author: Michael Foley (KK4EKN)
+    catch_exceptions: 'True'
+    category: CQ
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 'Kahn/Hazeltine ISB AM stereo transmitter for GNU Radio: L on the
+      lower sideband, R on the upper, 15 Hz pilot.'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: kahn_isb_tx
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Kahn/Hazeltine ISB AM Stereo Transmitter
+    window_size: 1380, 540
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1201, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: hi_cut
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Hi Cut
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '3000'
+    step: '100'
+    stop: '15000'
+    value: '10500'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [712, 520.0]
+    rotation: 0
+    state: enabled
+- name: hilbert_n
+  id: variable
+  parameters:
+    comment: ''
+    value: '4097'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1180, 470]
+    rotation: 0
+    state: enabled
+- name: isb_delay
+  id: variable
+  parameters:
+    comment: ''
+    value: (len(lr_taps) - 1) // 2 + (hilbert_n - 1) // 2
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1520, 470]
+    rotation: 0
+    state: enabled
+- name: lr_cut
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: 'L-R bandwidth (Kahn: separation fades above 5 kHz, gone by 7)'
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '3000'
+    step: '100'
+    stop: '10000'
+    value: '6000'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [960, 470]
+    rotation: 0
+    state: enabled
+- name: lr_taps
+  id: variable
+  parameters:
+    comment: ''
+    value: firdes.low_pass(1.0, samp_rate, lr_cut, 2000, window.WIN_BLACKMAN)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1300, 470]
+    rotation: 0
+    state: enabled
+- name: mod_level
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: 'Mod level (calibrate: negative peaks 95-100%)'
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.25'
+    step: '0.005'
+    stop: '3.0'
+    value: '1.85'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [432, 464.0]
+    rotation: 0
+    state: enabled
+- name: pilot_level
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Pilot 15 Hz (injection level undocumented; 5% assumed)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '.01'
+    stop: '.15'
+    value: '0.05'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [256, 496.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '192000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1560, 144.0]
+    rotation: 0
+    state: enabled
+- name: stereo
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Mode
+    label0: Kahn ISB stereo
+    label1: Mono AM
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '1'
+    option1: '0'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '1'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [808, 472.0]
+    rotation: 0
+    state: enabled
+- name: tx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: TX GAIN
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '0'
+    step: '1'
+    stop: '47'
+    value: '6'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 472.0]
+    rotation: 0
+    state: enabled
+- name: audio_source_0
+  id: audio_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: CABLE-A Output
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_outputs: '2'
+    ok_to_block: 'True'
+    samp_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [80, 408.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: '0.3'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2060, 150]
+    rotation: 0
+    state: enabled
+- name: diff_lr
+  id: blocks_sub_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 230]
+    rotation: 0
+    state: enabled
+- name: env_cplx
+  id: blocks_float_to_complex
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1420, 80]
+    rotation: 0
+    state: enabled
+- name: env_rail
+  id: analog_rail_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    hi: '2.25'
+    lo: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1260, 80]
+    rotation: 0
+    state: enabled
+- name: k1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Level, then L+R and L-R. L+R (delayed to match L-R) is the envelope: 1
+      + (L+R), clamped 0 to 2.25'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 16]
+    rotation: 0
+    state: enabled
+- name: k2
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'L-R narrowed (Kahn: separation fades above 5 kHz), shifted 90 deg (his
+      +-45 deg networks), negated: left on the LSB'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 200]
+    rotation: 0
+    state: enabled
+- name: k3
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 15 Hz pilot phase-encoded on top of L-R; Mode 0 = mono AM. Linear phase
+      modulator (Kahn), no 2nd-harmonic corrector
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 420]
+    rotation: 0
+    state: enabled
+- name: k4
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: Kahn ISB = envelope x e^(j phase). 0.25 s cushion ahead of the HackRF
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1760, 90]
+    rotation: 0
+    state: enabled
+- name: kahn_out
+  id: blocks_multiply_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1760, 140]
+    rotation: 0
+    state: enabled
+- name: level_l
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: mod_level
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 60]
+    rotation: 0
+    state: enabled
+- name: level_r
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: mod_level
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 220]
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_l
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: hi_cut
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: 1e3
+    win: window.WIN_BLACKMAN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 60]
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_r
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: hi_cut
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: 1e3
+    win: window.WIN_BLACKMAN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 220]
+    rotation: 0
+    state: enabled
+- name: lr_hilbert
+  id: fft_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    samp_delay: '0'
+    taps: firdes.hilbert(hilbert_n, window.WIN_BLACKMAN_HARRIS)
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1100, 240]
+    rotation: 0
+    state: enabled
+- name: lr_lpf
+  id: fft_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    samp_delay: '0'
+    taps: lr_taps
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 240]
+    rotation: 0
+    state: enabled
+- name: lsb_left
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: -stereo
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 250]
+    rotation: 0
+    state: enabled
+- name: phase_mod
+  id: analog_phase_modulator_fc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    sensitivity: '1.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1580, 260]
+    rotation: 0
+    state: enabled
+- name: phase_sum
+  id: blocks_add_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1440, 260]
+    rotation: 0
+    state: enabled
+- name: pilot_src
+  id: analog_sig_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: pilot_level * stereo
+    comment: ''
+    freq: '15'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    offset: '0'
+    phase: '0'
+    samp_rate: samp_rate
+    showports: 'False'
+    type: float
+    waveform: analog.GR_COS_WAVE
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 330]
+    rotation: 0
+    state: enabled
+- name: plus_carrier
+  id: blocks_add_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1100, 80]
+    rotation: 0
+    state: enabled
+- name: rational_resampler_xxx_0
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '12'
+    fbw: '0'
+    interp: '125'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1600, 32.0]
+    rotation: 0
+    state: enabled
+- name: soapy_hackrf_sink_0
+  id: soapy_hackrf_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: 'False'
+    bandwidth: '0'
+    center_freq: carrier_freq + tx_offset
+    comment: ''
+    dev_args: ''
+    samp_rate: (samp_rate*125)/12
+    type: fc32
+    vga: tx_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2040, 20]
+    rotation: 0
+    state: enabled
+- name: sum_dly
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    delay: isb_delay
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 80]
+    rotation: 0
+    state: enabled
+- name: sum_lr
+  id: blocks_add_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 70]
+    rotation: 0
+    state: enabled
+- name: tx_cushion
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    delay: '48000'
+    maxoutbuf: '0'
+    minoutbuf: '131072'
+    num_ports: '1'
+    showports: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1900, 140]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: TX
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2220, 150]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: TX
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1400, 72.0]
+    rotation: 0
+    state: enabled
+- name: chan_bw
+  id: variable
+  parameters:
+    comment: 'RF channel filter -6 dB point, each side of the carrier. Wide enough
+      not to touch the signal (narrower than 20 kHz adds mono distortion). Cuts clipping
+      splatter beyond'
+    value: 30e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1560, 220]
+    rotation: 0
+    state: enabled
+- name: chan_width
+  id: variable
+  parameters:
+    comment: RF channel filter transition
+    value: 2e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1680, 220]
+    rotation: 0
+    state: enabled
+- name: chan_filter
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: 'RF channel filter: band-limits the modulated signal to +/-chan_bw'
+    cutoff_freq: chan_bw
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_ccf
+    width: chan_width
+    win: window.WIN_BLACKMAN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1880, 230]
+    rotation: 0
+    state: enabled
+- name: carrier_freq
+  id: variable
+  parameters:
+    comment: ''
+    value: '1650000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 144.0]
+    rotation: 0
+    state: enabled
+- name: tx_offset
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: HackRF centre above the carrier
+    label0: +100 kHz (default)
+    label1: 0 (on the centre, as before)
+    label2: -100 kHz
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '3'
+    option0: '100000'
+    option1: '0'
+    option2: '-100000'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '100000'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1352, 476.0]
+    rotation: 0
+    state: enabled
+- name: import_0
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import math
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 208.0]
+    rotation: 0
+    state: enabled
+- name: blocks_rotator_cc_0
+  id: blocks_rotator_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    phase_inc: -2*math.pi*tx_offset/((samp_rate*125)/12)
+    tag_inc_update: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1832, 52.0]
+    rotation: 0
+    state: enabled
+- name: note_offset
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'HackRF centre offset: the HackRF tunes tx_offset above the carrier and
+      the rotator moves the signal back down, so the HackRF''s own I/Q image (centre
+      + offset) and LO leakage (the centre) land clear of the station, not on it.
+      0 puts the carrier on the centre, as before.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1832, 128.0]
+    rotation: 0
+    state: enabled
+- name: tx_check
+  id: snippet
+  parameters:
+    alias: ''
+    code: |-
+      # Warns before transmitting when the frequency is shared with other services, or when
+      # the HackRF's gain is high enough that an antenna would put it on the air. Warnings only.
+      import sys, time
+      _f, _warn = self.carrier_freq, []
+      _am = 530e3 <= _f <= 1700e3
+      if not _am:
+          _warn.append(f'{_f / 1e6:.4f} MHz is outside the AM broadcast band (530-1700 kHz).')
+          if 1.7e6 < _f <= 30e6:
+              _warn.append('1.7 to 30 MHz is shortwave: amateur, maritime, aircraft and broadcast radio.')
+          if 108e6 < _f < 137e6:
+              _warn.append('108 to 137 MHz is aircraft navigation and voice radio.')
+          if _f >= 608e6:
+              _warn.append('608 MHz and up is radio astronomy, cellular and public-safety radio.')
+      if self.tx_gain > 20:
+          _warn.append(f'HackRF gain {self.tx_gain} dB. With an antenna attached, that goes out over the air.')
+          if _am:
+              _warn.append('Unlicensed AM (US Part 15.219) is 100 mW into the final stage, with no more')
+              _warn.append('than 3 m of antenna, feed line and ground lead together.')
+      if _warn:
+          print('!' * 76 + '\nWARNING\n' + '\n'.join(_warn)
+                + '\nTransmit only into a dummy load, or into coax with attenuators.\n' + '!' * 76,
+                file=sys.stderr, flush=True)
+          if sys.stderr.isatty():
+              for _n in range(5, 0, -1):
+                  print(f'Starting in {_n} s (Ctrl-C to stop)', file=sys.stderr, flush=True)
+                  time.sleep(1)
+    comment: Warns before transmitting (see the README's Legal section)
+    priority: '0'
+    section: main_after_init
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1400, 8]
+    rotation: 0
+    state: enabled
+
+connections:
+- [audio_source_0, '0', low_pass_filter_l, '0']
+- [audio_source_0, '1', low_pass_filter_r, '0']
+- [blocks_multiply_const_vxx_0, '0', virtual_sink_0, '0']
+- [diff_lr, '0', lr_lpf, '0']
+- [env_cplx, '0', kahn_out, '0']
+- [env_rail, '0', env_cplx, '0']
+- [chan_filter, '0', tx_cushion, '0']
+- [kahn_out, '0', chan_filter, '0']
+- [level_l, '0', diff_lr, '0']
+- [level_l, '0', sum_lr, '0']
+- [level_r, '0', diff_lr, '1']
+- [level_r, '0', sum_lr, '1']
+- [low_pass_filter_l, '0', level_l, '0']
+- [low_pass_filter_r, '0', level_r, '0']
+- [lr_hilbert, '0', lsb_left, '0']
+- [lr_lpf, '0', lr_hilbert, '0']
+- [lsb_left, '0', phase_sum, '0']
+- [phase_mod, '0', kahn_out, '1']
+- [phase_sum, '0', phase_mod, '0']
+- [pilot_src, '0', phase_sum, '1']
+- [plus_carrier, '0', env_rail, '0']
+- [blocks_rotator_cc_0, '0', soapy_hackrf_sink_0, '0']
+- [rational_resampler_xxx_0, '0', blocks_rotator_cc_0, '0']
+- [sum_dly, '0', plus_carrier, '0']
+- [sum_lr, '0', sum_dly, '0']
+- [tx_cushion, '0', blocks_multiply_const_vxx_0, '0']
+- [virtual_source_0, '0', rational_resampler_xxx_0, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

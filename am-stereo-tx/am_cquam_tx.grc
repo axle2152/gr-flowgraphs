@@ -1,0 +1,747 @@
+options:
+  parameters:
+    author: Michael Foley (KK4EKN)
+    catch_exceptions: 'True'
+    category: CQ
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 'C-QUAM AM stereo transmitter for a HackRF: L+R on the envelope, L-R
+      and the 25 Hz pilot on the phase, or plain mono AM.'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: am_cquam_tx
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: AM / C-QUAM Stereo Transmitter
+    window_size: 1500, 720
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1201, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: carrier_freq
+  id: variable
+  parameters:
+    comment: ''
+    value: '1650000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 144.0]
+    rotation: 0
+    state: enabled
+- name: hi_cut
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Hi Cut
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '3000'
+    step: '100'
+    stop: '15000'
+    value: '10200'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 504.0]
+    rotation: 0
+    state: enabled
+- name: mod_level
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: 'Mod level (calibrate: negative peaks 95-100%)'
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.25'
+    step: '0.005'
+    stop: '3.0'
+    value: '1.865'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [40, 512.0]
+    rotation: 0
+    state: enabled
+- name: pilot_level
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Pilot (5% = FCC)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '.01'
+    stop: '.15'
+    value: '0.05'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 504.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '192000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1560, 144.0]
+    rotation: 0
+    state: enabled
+- name: stereo
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Mode
+    label0: Mono AM
+    label1: C-QUAM stereo
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '1'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [488, 496.0]
+    rotation: 0
+    state: enabled
+- name: tx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: TX GAIN
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '0'
+    step: '1'
+    stop: '47'
+    value: '47'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [216, 512.0]
+    rotation: 0
+    state: enabled
+- name: tx_offset
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: HackRF centre above the carrier
+    label0: +100 kHz (default)
+    label1: 0 (on the centre, as before)
+    label2: -100 kHz
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '3'
+    option0: '100000'
+    option1: '0'
+    option2: '-100000'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '100000'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1352, 476.0]
+    rotation: 0
+    state: enabled
+- name: audio_source_0
+  id: audio_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: CABLE-A Output
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_outputs: '2'
+    ok_to_block: 'True'
+    samp_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [80, 408.0]
+    rotation: 0
+    state: enabled
+- name: blocks_complex_to_arg_0
+  id: blocks_complex_to_arg
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [820, 330]
+    rotation: 0
+    state: enabled
+- name: blocks_keep_one_in_n_0
+  id: blocks_keep_one_in_n
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '64'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1180, 330]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_deg
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: '57.29578'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1000, 330]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: '0.3'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1300, 160]
+    rotation: 0
+    state: enabled
+- name: blocks_rotator_cc_0
+  id: blocks_rotator_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    phase_inc: -2*math.pi*tx_offset/((samp_rate*125)/12)
+    tag_inc_update: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1832, 52.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_cquam
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nC-QUAM AM stereo modulator (Motorola Compatible Quadrature\
+      \ AM), complex baseband.\nWith stereo off, the same block is a plain AM modulator:\
+      \ (L+R) on the envelope,\nno phase modulation, no pilot.\n\nInputs : L and R\
+      \ audio (float), band-limited beforehand.\nOutput : complex baseband, carrier\
+      \ = 1.0 (scale for transmit power afterwards).\n\nFollows 47 CFR 73.128: L+R\
+      \ = 1 is 100% amplitude modulation, L-R = 1 is 100%\nphase modulation (45 degrees\
+      \ with no envelope modulation), and a 25 Hz pilot\nat +/-0.05 rad (5% L-R) signals\
+      \ stereo. Unlike plain QUAM, the envelope is\nheld at exactly 1 + (L+R), so\
+      \ mono radios and C-QUAM decoders both hear clean\naudio; only the phase carries\
+      \ the stereo difference.\n\nlevel    : scale for each channel; 0.5 makes full-scale\
+      \ L = R = 1.0 equal 100%.\n           Stereo Tool's asymmetry turns its output\
+      \ down to make room for +125%:\n           with +125% at full scale, -100% lands\
+      \ at 0.8, so level = 0.5 / 0.8 = 0.625.\n           Calibrate with the monitor:\
+      \ negative peaks at 95-100% on dense program.\nstereo   : 1 = C-QUAM stereo,\
+      \ 0 = mono AM (L+R only)\npilot    : 25 Hz pilot, as a fraction of 100% L-R\
+      \ (0.05 = the FCC's 5%)\npos_peak : positive modulation limit (1.25 = +125%);\
+      \ negative is held at -100%\n\"\"\"\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\n\nclass blk(gr.sync_block):\n    def __init__(self, samp_rate=192000,\
+      \ level=0.5, pilot=0.05, pos_peak=1.25, stereo=1):\n        gr.sync_block.__init__(self,\
+      \ name='C-QUAM Modulator',\n                               in_sig=[np.float32,\
+      \ np.float32], out_sig=[np.complex64])\n        self.samp_rate = samp_rate\n\
+      \        self.level = level\n        self.pilot = pilot\n        self.pos_peak\
+      \ = pos_peak\n        self.stereo = stereo\n        self._n = 0\n\n    def work(self,\
+      \ input_items, output_items):\n        L = input_items[0].astype(np.float64)\
+      \ * self.level\n        R = input_items[1].astype(np.float64) * self.level\n\
+      \        n = len(L)\n        period = int(round(self.samp_rate / 25.0))    \
+      \        # 7680 samples at 192 kHz\n        k = (self._n + np.arange(n)) % period\
+      \                 # pilot phase, continuous across calls\n        self._n =\
+      \ (self._n + n) % period\n        s = L + R\n        if self.stereo:\n     \
+      \       d = L - R + self.pilot * np.cos(2 * np.pi * k / period)\n        else:\n\
+      \            d = np.zeros(n)                                   # mono AM: the\
+      \ envelope only\n        env = np.clip(1.0 + s, 0.0, 1.0 + self.pos_peak)  \
+      \    # -100% .. +125%\n        theta = np.arctan2(d, 1.0 + s)              \
+      \          # QUAM's phase ...\n        output_items[0][:] = (env * np.exp(1j\
+      \ * theta)).astype(np.complex64)   # ... C-QUAM's envelope\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    level: mod_level
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    pilot: pilot_level
+    pos_peak: '1.25'
+    samp_rate: samp_rate
+    stereo: stereo
+  states:
+    _io_cache: ('C-QUAM Modulator', 'blk', [('samp_rate', '192000'), ('level', '0.5'),
+      ('pilot', '0.05'), ('pos_peak', '1.25'), ('stereo', '1')], [('0', 'float', 1),
+      ('1', 'float', 1)], [('0', 'complex', 1)], '', ['level', 'pilot', 'pos_peak',
+      'samp_rate', 'stereo'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 140]
+    rotation: 0
+    state: enabled
+- name: import_0
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import math
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 208.0]
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_l
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: hi_cut
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: 1e3
+    win: window.WIN_BLACKMAN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 60]
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_r
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: hi_cut
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: 1e3
+    win: window.WIN_BLACKMAN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 220]
+    rotation: 0
+    state: enabled
+- name: note_audio_filter
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: Audio band limit (L and R, before modulation)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 16]
+    rotation: 0
+    state: enabled
+- name: note_cquam
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Mono AM: envelope 1+(L+R). C-QUAM: L-R on the phase plus the 25 Hz pilot.
+      Clamp -100%/+125%'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 72.0]
+    rotation: 0
+    state: enabled
+- name: note_offset
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'HackRF centre offset: the HackRF tunes tx_offset above the carrier and
+      the rotator moves the signal back down, so the HackRF''s own I/Q image (centre
+      + offset) and LO leakage (the centre) land clear of the station, not on it.
+      0 puts the carrier on the centre, as before.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1832, 128.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_phase
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'False'
+    grid: 'True'
+    gui_hint: ''
+    label1: phase
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'False'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '"Carrier phase (C-QUAM L-R + pilot)"'
+    nconnections: '1'
+    size: '6000'
+    srate: samp_rate/64
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Phase
+    ymax: '60'
+    ymin: '-60'
+    yunit: '"deg"'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1360, 310]
+    rotation: 0
+    state: enabled
+- name: rational_resampler_xxx_0
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '12'
+    fbw: '0'
+    interp: '125'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1600, 32.0]
+    rotation: 0
+    state: enabled
+- name: soapy_hackrf_sink_0
+  id: soapy_hackrf_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: 'False'
+    bandwidth: '0'
+    center_freq: carrier_freq + tx_offset
+    comment: ''
+    dev_args: ''
+    samp_rate: (samp_rate*125)/12
+    type: fc32
+    vga: tx_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2040, 48.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: TX
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1460, 160]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: TX
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1400, 72.0]
+    rotation: 0
+    state: enabled
+- name: chan_bw
+  id: variable
+  parameters:
+    comment: 'RF channel filter -6 dB point, each side of the carrier. C-QUAM''s phase
+      needs this much: narrower costs separation, and mono distortion, on loud high-frequency
+      stereo. Cuts clipping splatter beyond'
+    value: 50e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 600]
+    rotation: 0
+    state: enabled
+- name: chan_width
+  id: variable
+  parameters:
+    comment: RF channel filter transition
+    value: 2e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1840, 600]
+    rotation: 0
+    state: enabled
+- name: chan_filter
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: 'RF channel filter: band-limits the modulated signal to +/-chan_bw'
+    cutoff_freq: chan_bw
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_ccf
+    width: chan_width
+    win: window.WIN_BLACKMAN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [800, 230]
+    rotation: 0
+    state: enabled
+- name: tx_check
+  id: snippet
+  parameters:
+    alias: ''
+    code: |-
+      # Warns before transmitting when the frequency is shared with other services, or when
+      # the HackRF's gain is high enough that an antenna would put it on the air. Warnings only.
+      import sys, time
+      _f, _warn = self.carrier_freq, []
+      _am = 530e3 <= _f <= 1700e3
+      if not _am:
+          _warn.append(f'{_f / 1e6:.4f} MHz is outside the AM broadcast band (530-1700 kHz).')
+          if 1.7e6 < _f <= 30e6:
+              _warn.append('1.7 to 30 MHz is shortwave: amateur, maritime, aircraft and broadcast radio.')
+          if 108e6 < _f < 137e6:
+              _warn.append('108 to 137 MHz is aircraft navigation and voice radio.')
+          if _f >= 608e6:
+              _warn.append('608 MHz and up is radio astronomy, cellular and public-safety radio.')
+      if self.tx_gain > 20:
+          _warn.append(f'HackRF gain {self.tx_gain} dB. With an antenna attached, that goes out over the air.')
+          if _am:
+              _warn.append('Unlicensed AM (US Part 15.219) is 100 mW into the final stage, with no more')
+              _warn.append('than 3 m of antenna, feed line and ground lead together.')
+      if _warn:
+          print('!' * 76 + '\nWARNING\n' + '\n'.join(_warn)
+                + '\nTransmit only into a dummy load, or into coax with attenuators.\n' + '!' * 76,
+                file=sys.stderr, flush=True)
+          if sys.stderr.isatty():
+              for _n in range(5, 0, -1):
+                  print(f'Starting in {_n} s (Ctrl-C to stop)', file=sys.stderr, flush=True)
+                  time.sleep(1)
+    comment: Warns before transmitting (see the README's Legal section)
+    priority: '0'
+    section: main_after_init
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 8]
+    rotation: 0
+    state: enabled
+
+connections:
+- [audio_source_0, '0', low_pass_filter_l, '0']
+- [audio_source_0, '1', low_pass_filter_r, '0']
+- [blocks_complex_to_arg_0, '0', blocks_multiply_const_deg, '0']
+- [blocks_keep_one_in_n_0, '0', qtgui_time_sink_phase, '0']
+- [blocks_multiply_const_deg, '0', blocks_keep_one_in_n_0, '0']
+- [blocks_multiply_const_vxx_0, '0', virtual_sink_0, '0']
+- [blocks_rotator_cc_0, '0', soapy_hackrf_sink_0, '0']
+- [chan_filter, '0', blocks_multiply_const_vxx_0, '0']
+- [epy_block_cquam, '0', blocks_complex_to_arg_0, '0']
+- [epy_block_cquam, '0', chan_filter, '0']
+- [low_pass_filter_l, '0', epy_block_cquam, '0']
+- [low_pass_filter_r, '0', epy_block_cquam, '1']
+- [rational_resampler_xxx_0, '0', blocks_rotator_cc_0, '0']
+- [virtual_source_0, '0', rational_resampler_xxx_0, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
