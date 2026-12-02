@@ -1,6 +1,6 @@
 options:
   parameters:
-    author: POWER-FM / KK4EKN
+    author: Michael Foley (KK4EKN)
     catch_exceptions: 'True'
     category: '[GRC Hier Blocks]'
     cmake_opt: ''

@@ -1,12 +1,17 @@
 # crosby-fm-stereo
 
-A GNU Radio transmitter for **Crosby FM-FM stereo**, the 1958 multiplex system
-proposed by Murray Crosby. It was one of the systems the FCC considered
+A GNU Radio transmitter and receiver for **Crosby FM-FM stereo**, the 1958
+multiplex system proposed by Murray Crosby. It was one of the systems the FCC considered
 before adopting today's pilot-tone stereo in 1961. Instead of a 19 kHz pilot
 and an AM subcarrier, the L−R signal frequency-modulates a 50 kHz
 subcarrier.
 
-Author: KK4EKN (POWER-FM).
+| File | What it is |
+|---|---|
+| `crosby_tx.grc` | Transmitter, for a HackRF |
+| `crosby_rx.grc` | Receiver, for an RTL-SDR (see [The receiver](#the-receiver)) |
+
+Author: Michael Foley (KK4EKN).
 
 | | |
 |---|---|
@@ -23,13 +28,16 @@ level and turns the subcarrier off.
 
 ## Requirements
 
-- GNU Radio 3.10 with gr-soapy and a HackRF (SoapyHackRF). On MSYS2 that's
+- GNU Radio 3.10 with gr-soapy.
+- Transmitter: a HackRF (SoapyHackRF). On MSYS2 that's
   `mingw-w64-ucrt-x86_64-gnuradio` plus `mingw-w64-ucrt-x86_64-soapyhackrf`.
-- An audio input at **192 kHz** stereo. The composite is built at the audio
-  rate, and the 50 kHz subcarrier with its sidebands needs 192 kHz. Stereo
-  Tool into a virtual audio cable works well.
+  It also needs an audio input at **192 kHz** stereo. The composite is built
+  at the audio rate, and the 50 kHz subcarrier with its sidebands needs
+  192 kHz. Stereo Tool into a virtual audio cable works well.
+- Receiver: an RTL-SDR (SoapyRTLSDR; on MSYS2,
+  `mingw-w64-ucrt-x86_64-soapyrtlsdr`) and a sound card.
 
-## Running it
+## Running the transmitter
 
 Open `crosby_tx.grc` in GNU Radio Companion, set `tx_freq` and `hackrf_vga`
 (and `hackrf_amp`, the +14 dB amplifier, off unless you need it), then run
@@ -73,13 +81,104 @@ the subcarrier's frequency exactly, worst at high frequencies.
   3.84 Msps, which doesn't work: the station came out at about half its
   deviation. Keep `rf_rate` at a whole MHz; `up_rf` follows it.
 - **Simulated results.** This flowgraph, run with a tone in place of the sound
-  card and played through the
+  card and played through this folder's receiver: see
+  [Measured separation](#measured-separation). Played through the
   [all-mode-receiver](https://github.com/axle2152/all-mode-receiver)'s Crosby
   add-on: subcarrier 50% at 50.0 kHz, and stereo separation of 60 dB at 1 kHz
   and 45 dB at 10 kHz (a left-only tone at 90%). Without the half-sample
   delay it was 42 dB and 22 dB. A receiver that runs at the same 192 kHz,
   with the same half sample in its own discriminator, cancels it and hides
   the difference.
+
+## The receiver
+
+`crosby_rx.grc` receives a Crosby station on an RTL-SDR and plays it in
+stereo. It undoes what the transmitter does: one FM discriminator for the
+station, a second one for the 50 kHz subcarrier, then the matrix.
+
+```
+RTL-SDR 1.92 Msps ─▶ channel LPF ±160 kHz, ÷5 ─▶ FM discriminator (75 kHz = 1.0) ─▶ composite 384k
+composite ─┬─▶ 15 kHz LPF ─▶ ½-sample delay ─▶ delay ─▶ × sum_k ──────────────────────────┬─▶ L = sum + diff
+           └─▶ 19–81 kHz channel filter, 50 kHz to DC ─▶ FM discriminator ±25 kHz ─▶ 15 kHz LPF ─▶ × lmr_k ─┘   R = sum − diff
+                      └─▶ power, 50 ms average ─▶ dB ─▶ subcarrier meter and stereo detect
+L, R ─▶ 75 µs de-emphasis ─▶ ÷8 to 48 kHz ─▶ sound card
+```
+
+Open it in GNU Radio Companion and run it. The window shows the mode, the
+subcarrier level, the composite spectrum (L+R below 15 kHz and the
+subcarrier around 50 kHz) and the decoded audio spectrum.
+
+| Control | What it does |
+|---|---|
+| Frequency | the station, in 200 kHz steps (US odd tenths, 88.1–107.9 MHz) |
+| RTL gain | the tuner gain, 30 dB by default |
+| Stereo allowed | untick for mono. The level stays the same either way |
+| Stereo detect threshold | subcarrier level above which the station counts as stereo, −6 dB by default |
+| L−R gain | separation trim. 1.0 for this folder's transmitter |
+| Delay trim | moves L+R by whole samples at 384 kHz. 0 for this folder's transmitter |
+
+**Stereo detection.** Crosby has no pilot, so the subcarrier itself is the
+stereo indicator. The meter reads the subcarrier's power after the channel
+filter, scaled so that full 50 % injection reads 0 dB. In simulation a
+Crosby stereo station reads −0.2 dB and a clean mono station −60 dB. Noise
+also lands in the subcarrier band: a mono station with noise reads about
+minus its carrier-to-noise ratio (in 200 kHz), so −20 dB at 20 dB CNR. It
+only reaches the −6 dB threshold at the edge of reception. There's no
+hysteresis, so a signal right at the threshold can flip between stereo and
+mono a few times a second. If that happens, raise the threshold (see
+[To do](#to-do)).
+
+When the station is in stereo, L+R arrives at half level (the Crosby 50 %
+main-channel injection), so the receiver doubles it. That follows whether
+the station is sending the subcarrier, not the **Stereo allowed** box, so
+forced mono on a stereo station plays at the same level as stereo.
+
+**Timing.** The L+R and L−R paths must line up to a fraction of a sample.
+The two 15 kHz filters are identical, so the difference is the subcarrier
+channel filter (115 samples, matched by `rx_delay`) plus half a sample from
+the subcarrier discriminator. The discriminator measures frequency between
+two samples, so it reports it half a sample late: 1.3 µs at 384 kHz.
+`sum_align`, a two-tap average `[0.5, 0.5]`, delays L+R by the same half
+sample. It's the receiving end of the transmitter's `sub_align`.
+
+### Measured separation
+
+The transmitter (a tone in place of the sound card, left only at 90 %) into
+the receiver, in simulation, with no noise:
+
+| Tone | Separation | Without `sum_align` |
+|---|---|---|
+| 1 kHz | 92 dB | 48 dB |
+| 5 kHz | 62 dB | 34 dB |
+| 10 kHz | 46 dB | 28 dB |
+| 15 kHz | 35 dB | 24 dB |
+
+What's left at high frequencies comes mostly from the transmitter: its
+half-sample delay is also a two-tap average, which is 0.26 dB down at 15 kHz
+at 192 kHz, and the subcarrier band-limit.
+
+### Receiver notes
+
+- **Two clocks.** The RTL-SDR and the sound card have separate clocks, so a
+  long run can show an occasional `aU` or `aO` from the audio sink.
+- **De-emphasis** is 75 µs (North America), applied to L and R after the
+  matrix, to match pre-emphasis done on L and R before the transmitter.
+  Elsewhere change `deemph_l` and `deemph_r` to 50 µs.
+- **Other stations.** On an ordinary pilot-tone stereo station, the 38 kHz
+  L−R subcarrier and RDS fall inside the 19–81 kHz filter too, so they show
+  on the meter. They're not FM subcarriers, so if one ever crossed the
+  threshold the receiver would decode noise as L−R and double L+R. Raise the
+  threshold above that station's reading.
+
+### To do
+
+- **Stereo detection.** It's a plain level threshold with no hysteresis,
+  polled 4 times a second, so a reading right at the threshold flips
+  between stereo and mono, with a 6 dB jump in L+R each time. It also
+  can't tell a Crosby subcarrier from noise, or from a pilot-tone station's
+  38 kHz subcarrier, by anything but level. To revisit: hysteresis (or a
+  hold time), and a test that the subcarrier is a constant-envelope FM
+  carrier, which noise and DSB-SC aren't.
 
 ## Legal
 
